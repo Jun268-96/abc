@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나와 최악의 궁합인 선생님 테스트</title>
+    <style>
+        /* CSS 스타일링 */
+        :root {
+            --primary-color: #ff6b6b;
+            --bg-color: #f7f9fc;
+            --box-bg: #ffffff;
+            --text-color: #333333;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #app {
+            background-color: var(--box-bg);
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 40px 20px;
+            box-sizing: border-box;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        p {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 16px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            background-color: #fa5252;
+        }
+
+        .btn-answer {
+            background-color: #f1f3f5;
+            color: var(--text-color);
+            box-shadow: none;
+            border: 2px solid transparent;
+        }
+
+        .btn-answer:hover {
+            background-color: #e9ecef;
+            border-color: var(--primary-color);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* 결과 화면 전용 스타일 */
+        .result-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #868e96;
+            margin-bottom: 5px;
+        }
+
+        .result-teacher {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            word-break: keep-all;
+        }
+
+        .result-desc {
+            background-color: #fff5f5;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .result-desc ul {
+            padding-left: 20px;
+            margin: 0;
+            color: #495057;
+        }
+
+        .result-desc li {
+            margin-bottom: 10px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <div id="screen-start">
+            <h1>나와 최악의 궁합인<br>선생님은 누구일까?</h1>
+            <img src="./intro_image.png" alt="선생님과 학생 일러스트" style="width: 100%; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+            <p>나의 학교 생활 스타일을 통해<br>나와 가장 상극인 교사 유형을 알아봅니다.</p>
+            <button class="btn" onclick="startTest()">테스트 시작하기</button>
+        </div>
+
+        <div id="screen-question" class="hidden">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <h2 id="question-text" style="margin-bottom: 40px; word-break: keep-all;">질문이 들어갈 자리입니다.</h2>
+            <button class="btn btn-answer" id="answer-a" onclick="nextQuestion('A')">답변 A</button>
+            <button class="btn btn-answer" id="answer-b" onclick="nextQuestion('B')">답변 B</button>
+        </div>
+
+        <div id="screen-result" class="hidden">
+            <div class="result-title">나와 절대 마주치면 안 되는</div>
+            <div class="result-teacher" id="result-teacher">교사 유형</div>
+            <div class="result-desc">
+                <ul id="result-desc-list">
+                    </ul>
+            </div>
+            <button class="btn" onclick="location.reload()">다시 테스트하기</button>
+        </div>
+    </div>
+
+    <script>
+        // 문항 데이터 (총 12문항)
+        const questions = [
+            { type: 'EI', q: '쉬는 시간 종이 울렸다! 나의 행동은?', a: { text: '친구들 자리로 가서 폭풍 수다를 떤다.', value: 'E' }, b: { text: '내 자리에서 엎드려 자거나 조용히 쉰다.', value: 'I' } },
+            { type: 'EI', q: '수업 시간에 선생님이 퀴즈를 냈다. 정답을 알 때 나는?', a: { text: '손을 번쩍 들고 큰 소리로 대답한다.', value: 'E' }, b: { text: '속으로만 정답을 맞히고 가만히 있는다.', value: 'I' } },
+            { type: 'EI', q: '새로운 학기가 시작되었을 때 나는?', a: { text: '처음 보는 친구들에게 먼저 말을 건다.', value: 'E' }, b: { text: '누가 말 걸어줄 때까지 어색하게 기다린다.', value: 'I' } },
+            { type: 'SN', q: '수행평가 과제를 받았을 때 나는?', a: { text: '주어진 양식과 분량에 맞춰 정확하게 작성한다.', value: 'S' }, b: { text: '내 개성을 살려 독창적인 방식으로 변형해본다.', value: 'N' } },
+            { type: 'SN', q: '친구가 "야, 만약에 우리 학교에 좀비가 나타나면 어떡할래?" 라고 묻는다면?', a: { text: '"말도 안 되는 소리 하지 마." 라며 무시한다.', value: 'S' }, b: { text: '"일단 급식실로 가서 식칼을 챙기고..." 진지하게 고민한다.', value: 'N' } },
+            { type: 'SN', q: '역사 수업을 들을 때 더 끌리는 것은?', a: { text: '언제, 어디서, 무슨 사건이 일어났는지 (팩트)', value: 'S' }, b: { text: '왜 그런 사건이 일어났고 어떤 영향을 미쳤는지 (흐름)', value: 'N' } },
+            { type: 'TF', q: '친구가 짝사랑하던 애한테 차여서 울고 있다. 나의 첫 마디는?', a: { text: '"어쩌다 차였어? 이유가 뭐래?"', value: 'T' }, b: { text: '"헐... 진짜 속상하겠다. 괜찮아?"', value: 'F' } },
+            { type: 'TF', q: '조별 과제를 하는데 한 명이 계속 무임승차를 한다면?', a: { text: '가차 없이 이름을 빼고 선생님께 말씀드린다.', value: 'T' }, b: { text: '분위기 망칠까 봐 일단 참고 내가 더 고생한다.', value: 'F' } },
+            { type: 'TF', q: '선생님께 칭찬받을 때 더 기분 좋은 말은?', a: { text: '"논리적으로 완벽하게 잘 풀었네. 만점이야."', value: 'T' }, b: { text: '"정말 고생 많았어. 네 노력하는 모습이 감동적이야."', value: 'F' } },
+            { type: 'JP', q: '시험 2주 전, 나의 시험공부 스타일은?', a: { text: '과목별로 날짜와 시간을 쪼개서 계획표부터 짠다.', value: 'J' }, b: { text: '일단 책상 정리부터 하고 그날 끌리는 과목을 편다.', value: 'P' } },
+            { type: 'JP', q: '주말에 친구들과 놀러 가기로 했다.', a: { text: '몇 시에 어디서 만나서 뭘 먹을지 코스를 다 정해둔다.', value: 'J' }, b: { text: '"일단 만나서 정하자!" 발길 닿는 대로 논다.', value: 'P' } },
+            { type: 'JP', q: '내 책상이나 사물함의 상태는?', a: { text: '물건들이 항상 제자리에 각 맞춰 정리되어 있다.', value: 'J' }, b: { text: '어수선하지만 그 속에서 나만의 질서가 있다.', value: 'P' } }
+        ];
+
+        // 16가지 교사 유형 결과 데이터 (학생 MBTI의 반대 성향 교사 매칭)
+        // 예: 학생이 ENFP면, 상극 교사는 ISTJ 유형의 선생님
+        const results = {
+            'ENFP': { teacher: '교과서 진도율 100% FM쌤', desc: ['수업 시간에 잡담이나 딴소리 일절 없음', '교과서와 프린트물 외의 질문은 받지 않음', '자유로운 영혼인 당신에게 숨 막히는 규칙을 강요함'] },
+            'INFP': { teacher: '칼각 원칙주의자 호랑이쌤', desc: ['지각 1분, 복장 불량 하나하나 다 벌점으로 기록함', '감정 호소 절대 안 통함. 오직 규정대로만 처리함', '유리멘탈인 당신을 팩트로 뼈 때리는 스타일'] },
+            'ENTP': { teacher: '잔소리 폭격기 천사표쌤', desc: ['"우리 반 다 같이 잘 해보자~"며 단체 활동을 강요함', '효율성보다는 감성과 도덕적인 교훈을 강조함', '논리로 반박하면 "버릇없다"며 섭섭해하심'] },
+            'INTP': { teacher: '오지랖 만렙 학부모쌤', desc: ['혼자 조용히 있고 싶은데 계속 불러서 고민 상담하려 함', '쉬는 시간마다 반 아이들을 둥글게 모아놓고 레크리에이션 함', '개인주의를 용납하지 않는 극강의 공동체주의자'] },
+            'ESTJ': { teacher: '감성 폭발 눈물샘쌤', desc: ['명확한 기준 없이 기분에 따라 과제나 벌칙이 바뀜', '조회 시간에 시 한 편 읽어주며 혼자 감동받으심', '효율성 따지는 당신의 속을 꽉 막히게 함'] },
+            'ISTJ': { teacher: '의식의 흐름 썰장인쌤', desc: ['수업 시작하면 첫사랑 썰 풀다가 종 침', '시험 범위 명확하게 안 알려주고 "배운 데서 낸다"고 함', '계획과 틀을 사랑하는 당신을 불안하게 만듦'] },
+            'ESFJ': { teacher: '질문 금지 마이웨이 괴짜쌤', desc: ['학생들과의 소통 1도 없이 칠판만 보고 혼잣말하며 수업함', '인사해도 잘 안 받아주고 학생들 이름 외울 생각 없음', '관심과 애정이 고픈 당신에게 무관심의 상처를 줌'] },
+            'ISFJ': { teacher: '끝장 토론 매니아쌤', desc: ['수업 시간마다 굳이 찬반 토론 시켜서 기 빨리게 함', '"네 생각은 어때?"라며 끊임없이 답변을 요구함', '조용히 평화롭게 수업 듣고 싶은 당신의 멘탈을 털어버림'] },
+            'ESTP': { teacher: '내면의 평화 철학자쌤', desc: ['수업 진행이 너무 느리고 추상적인 이야기만 함', '활동적인 수업은 절대 없고 명상 시간을 가짐', '몸을 움직이고 싶은 당신에게 수면제를 선사함'] },
+            'ISTP': { teacher: '부담 100배 열정 만수르쌤', desc: ['"넌 할 수 있어!"라며 원하지 않는 역할이나 반장을 떠맡김', '쉬는 시간에도 쉬지 못하게 하고 진로 상담 부름', '가늘고 길게 살고 싶은 당신의 에너지를 방전시킴'] },
+            'ESFP': { teacher: '얼음장 팩트폭격기쌤', desc: ['농담을 쳐도 다큐로 받고 정색함', '성적표 나눠줄 때 반 전체 앞에서 현실적인 팩트로 꽂아버림', '즐겁게 학교생활 하고 싶은 당신의 흥을 다 깨버림'] },
+            'ISFP': { teacher: '성적 향상 스파르타쌤', desc: ['오직 성적과 1등급만이 학교생활의 목표라고 세뇌함', '방과 후 남겨서 문제 풀이 강제 진행', '마이페이스로 살고 싶은 당신을 극한으로 몰아붙임'] },
+            'ENTJ': { teacher: '세월아 네월아 자유방임쌤', desc: ['학생들이 떠들든 자든 통제하지 않고 방치함', '목표도 없고 수업 퀄리티도 낮아서 답답함', '성장하고 쟁취하려는 당신의 열정을 식게 만듦'] },
+            'INTJ': { teacher: '수업은 뒷전 레크리에이션쌤', desc: ['진도 안 나가고 매일 체육대회나 장기자랑 준비만 시킴', '논리적인 질문하면 "분위기 파악 못 한다"고 눈치 줌', '지적 호기심을 채우고 싶은 당신에게 최악의 비효율'] },
+            'ENFJ': { teacher: '시크함의 결정체 귀차니즘쌤', desc: ['반합창대회 같은 거 할 때 "대충 참가상만 받아"라고 함', '학급 분위기가 안 좋아도 개입하지 않고 방관함', '모두가 하나 되어 으쌰으쌰 하고 싶은 당신을 힘빠지게 함'] },
+            'INFJ': { teacher: '실내수업 거부 야생마 체육쌤', desc: ['비가 와도 눈이 와도 밖으로 나가서 운동장 돌게 함', '사색과 사유보다는 "일단 부딪혀!"를 강요함', '조용히 책 읽고 싶은 당신을 육체적으로 너무 괴롭힘'] }
+        };
+
+        // 상태 변수
+        let currentQuestion = 0;
+        let score = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+
+        // DOM 요소
+        const screenStart = document.getElementById('screen-start');
+        const screenQuestion = document.getElementById('screen-question');
+        const screenResult = document.getElementById('screen-result');
+        const questionText = document.getElementById('question-text');
+        const answerA = document.getElementById('answer-a');
+        const answerB = document.getElementById('answer-b');
+        const progressBar = document.getElementById('progress');
+
+        // 테스트 시작
+        function startTest() {
+            screenStart.classList.add('hidden');
+            screenQuestion.classList.remove('hidden');
+            showQuestion();
+        }
+
+        // 질문 표시
+        function showQuestion() {
+            if (currentQuestion >= questions.length) {
+                calculateResult();
+                return;
+            }
+
+            const q = questions[currentQuestion];
+            questionText.innerHTML = q.q;
+            answerA.innerHTML = q.a.text;
+            answerB.innerHTML = q.b.text;
+            
+            // 진행률 업데이트
+            progressBar.style.width = ((currentQuestion + 1) / questions.length) * 100 + '%';
+        }
+
+        // 답변 클릭 처리
+        function nextQuestion(choice) {
+            const q = questions[currentQuestion];
+            const selectedType = choice === 'A' ? q.a.value : q.b.value;
+            score[selectedType]++;
+            
+            currentQuestion++;
+            showQuestion();
+        }
+
+        // 결과 계산 및 표시
+        function calculateResult() {
+            let mbti = '';
+            mbti += (score.E >= score.I) ? 'E' : 'I';
+            mbti += (score.S >= score.N) ? 'S' : 'N';
+            mbti += (score.T >= score.F) ? 'T' : 'F';
+            mbti += (score.J >= score.P) ? 'J' : 'P';
+
+            const resultData = results[mbti];
+
+            document.getElementById('result-teacher').innerHTML = resultData.teacher;
+            
+            const ul = document.getElementById('result-desc-list');
+            ul.innerHTML = '';
+            resultData.desc.forEach(item => {
+                const li = document.createElement('li');
+                li.innerHTML = item;
+                ul.appendChild(li);
+            });
+
+            screenQuestion.classList.add('hidden');
+            screenResult.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
